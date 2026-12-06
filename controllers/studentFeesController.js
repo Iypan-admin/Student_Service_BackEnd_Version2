@@ -86,6 +86,17 @@ const getStudentCourseFees = async (req, res) => {
             }
         }
 
+        // Helper: Full-payment discount by program (Immersion: 10%, ID Fast Track: 5%)
+        const upperCourse = (courseName || '').toUpperCase();
+        const lowerProgram = (program || '').toLowerCase();
+        let programDiscount = 0;
+        if (lowerProgram.includes('immersion') || upperCourse.includes('-IMM-')) {
+            programDiscount = 10;
+        } else if (upperCourse.includes('-ID-F-') || (lowerProgram.includes('international diploma') && upperCourse.includes('-F-'))) {
+            programDiscount = 5;
+        }
+        discountPercentage = Math.max(discountPercentage, programDiscount);
+
         // Step 6: Calculate final fees
         const discountAmount = (totalFees * discountPercentage) / 100;
         const finalFees = Math.round(totalFees - discountAmount);
@@ -194,6 +205,17 @@ const getStudentCourseFeesByEnrollment = async (req, res) => {
                 }
             }
         }
+
+        // Helper: Full-payment discount by program (Immersion: 10%, ID Fast Track: 5%)
+        const upperCourse = (courseName || '').toUpperCase();
+        const lowerProgram = (program || '').toLowerCase();
+        let programDiscount = 0;
+        if (lowerProgram.includes('immersion') || upperCourse.includes('-IMM-')) {
+            programDiscount = 10;
+        } else if (upperCourse.includes('-ID-F-') || (lowerProgram.includes('international diploma') && upperCourse.includes('-F-'))) {
+            programDiscount = 5;
+        }
+        discountPercentage = Math.max(discountPercentage, programDiscount);
 
         // Step 6: Calculate final fees
         const discountAmount = (totalFees * discountPercentage) / 100;
