@@ -451,22 +451,26 @@ const forgotPassword = async (req, res) => {
             }
         });
 
+        const frontendUrl = process.env.FRONTEND_URL || 'https://ismlstudents.iypan.com';
+        const resetLink = `${frontendUrl}/reset-password?token=${encodeURIComponent(resetToken)}`;
+
         await transporter.sendMail({
             to: student.email,
-            subject: 'Password Reset Code',
+            subject: 'Reset Your Student Portal Password',
             html: `
                 <div style="font-family: Arial, sans-serif; background-color: #f4f4f4; padding: 30px;">
-                <div style="max-width: 600px; margin: auto; background-color: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); padding: 30px;">
-                    <h2 style="color: #333;">🔐 Forgot Your Password?</h2>
-                    <p style="font-size: 16px; color: #555;">Don't worry! Use the code below to reset your password. This code is valid for the next <strong>15 minutes</strong>.</p>
-                    <div style="text-align: center; margin: 30px 0;">
-                        <span style="font-size: 32px; font-weight: bold; background-color: #f0f0f0; padding: 10px 20px; border-radius: 8px; display: inline-block; letter-spacing: 3px;">
-                            ${resetToken}
-                        </span>
+                <div style="max-width: 600px; margin: auto; background-color: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); padding: 30px;">
+                    <h2 style="color: #1e293b;">🔐 Reset Your Password</h2>
+                    <p style="font-size: 15px; color: #475569; line-height: 1.6;">Click the button below to set a new password for your ISML Student Portal account. This link is valid for <strong>15 minutes</strong>.</p>
+                    <div style="text-align: center; margin: 28px 0;">
+                        <a href="${resetLink}" style="background-color: #2563eb; color: #ffffff; text-decoration: none; padding: 14px 28px; border-radius: 8px; font-weight: bold; font-size: 16px; display: inline-block;">
+                            Reset Password
+                        </a>
                     </div>
-                    <p style="font-size: 14px; color: #888;">If you didn't request this, you can safely ignore this email.</p>
-                    <hr style="margin: 40px 0; border: none; border-top: 1px solid #eee;" />
-                    <p style="font-size: 12px; color: #aaa;">This message was sent by the Student Portal Support Team.</p>
+                    <p style="font-size: 13px; color: #64748b; text-align: center;">Or copy this link into your browser:<br/><a href="${resetLink}" style="color: #2563eb; word-break: break-all;">${resetLink}</a></p>
+                    <hr style="margin: 24px 0; border: none; border-top: 1px solid #e2e8f0;" />
+                    <p style="font-size: 12px; color: #94a3b8; text-align: center;">If you prefer entering the code manually: <strong>${resetToken}</strong></p>
+                    <p style="font-size: 12px; color: #94a3b8; text-align: center;">If you didn't request this, you can safely ignore this email.</p>
                 </div>
             </div>
             `
