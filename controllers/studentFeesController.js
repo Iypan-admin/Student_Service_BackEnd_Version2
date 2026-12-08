@@ -86,16 +86,21 @@ const getStudentCourseFees = async (req, res) => {
             }
         }
 
-        // Helper: Full-payment discount by program (Immersion: 10%, ID Fast Track: 5%)
-        const upperCourse = (courseName || '').toUpperCase();
-        const lowerProgram = (program || '').toLowerCase();
-        let programDiscount = 0;
-        if (lowerProgram.includes('immersion') || upperCourse.includes('-IMM-')) {
-            programDiscount = 10;
-        } else if (upperCourse.includes('-ID-F-') || (lowerProgram.includes('international diploma') && upperCourse.includes('-F-'))) {
-            programDiscount = 5;
+        // Apply new full-payment program discount ONLY for enrollments created on/after 2026-12-06
+        const NEW_FEE_CUTOFF = new Date('2026-12-06T00:00:00Z');
+        const isNewFeeStructure = enrollment.created_at ? new Date(enrollment.created_at) >= NEW_FEE_CUTOFF : false;
+
+        if (isNewFeeStructure) {
+            const upperCourse = (courseName || '').toUpperCase();
+            const lowerProgram = (program || '').toLowerCase();
+            let programDiscount = 0;
+            if (lowerProgram.includes('immersion') || upperCourse.includes('-IMM-')) {
+                programDiscount = 10;
+            } else if (upperCourse.includes('-ID-F-') || (lowerProgram.includes('international diploma') && upperCourse.includes('-F-'))) {
+                programDiscount = 5;
+            }
+            discountPercentage = Math.max(discountPercentage, programDiscount);
         }
-        discountPercentage = Math.max(discountPercentage, programDiscount);
 
         // Step 6: Calculate final fees
         const discountAmount = (totalFees * discountPercentage) / 100;
@@ -206,16 +211,21 @@ const getStudentCourseFeesByEnrollment = async (req, res) => {
             }
         }
 
-        // Helper: Full-payment discount by program (Immersion: 10%, ID Fast Track: 5%)
-        const upperCourse = (courseName || '').toUpperCase();
-        const lowerProgram = (program || '').toLowerCase();
-        let programDiscount = 0;
-        if (lowerProgram.includes('immersion') || upperCourse.includes('-IMM-')) {
-            programDiscount = 10;
-        } else if (upperCourse.includes('-ID-F-') || (lowerProgram.includes('international diploma') && upperCourse.includes('-F-'))) {
-            programDiscount = 5;
+        // Apply new full-payment program discount ONLY for enrollments created on/after 2026-12-06
+        const NEW_FEE_CUTOFF = new Date('2026-12-06T00:00:00Z');
+        const isNewFeeStructure = enrollment.created_at ? new Date(enrollment.created_at) >= NEW_FEE_CUTOFF : false;
+
+        if (isNewFeeStructure) {
+            const upperCourse = (courseName || '').toUpperCase();
+            const lowerProgram = (program || '').toLowerCase();
+            let programDiscount = 0;
+            if (lowerProgram.includes('immersion') || upperCourse.includes('-IMM-')) {
+                programDiscount = 10;
+            } else if (upperCourse.includes('-ID-F-') || (lowerProgram.includes('international diploma') && upperCourse.includes('-F-'))) {
+                programDiscount = 5;
+            }
+            discountPercentage = Math.max(discountPercentage, programDiscount);
         }
-        discountPercentage = Math.max(discountPercentage, programDiscount);
 
         // Step 6: Calculate final fees
         const discountAmount = (totalFees * discountPercentage) / 100;
