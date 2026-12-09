@@ -132,6 +132,43 @@ const registerStudent = async (req, res) => {
         // Don't fail the registration if notification creation fails
     }
 
+    // Send welcome email with registration number (non-blocking)
+    try {
+        const transporter = nodemailer.createTransport({
+            service: 'gmail',
+            auth: {
+                user: process.env.EMAIL_USER,
+                pass: process.env.EMAIL_PASS
+            }
+        });
+        const frontendUrl = process.env.FRONTEND_URL || 'https://ismlstudents.iypan.com';
+        transporter.sendMail({
+            to: email,
+            subject: 'Welcome to ISML Student Portal - Registration Successful',
+            html: `
+                <div style="font-family: Arial, sans-serif; background-color: #f4f4f4; padding: 30px;">
+                <div style="max-width: 600px; margin: auto; background-color: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); padding: 30px;">
+                    <h2 style="color: #1e293b;">🎉 Welcome to ISML, ${name}!</h2>
+                    <p style="font-size: 15px; color: #475569; line-height: 1.6;">Your student account has been created successfully. Use your Registration Number below to log in:</p>
+                    <div style="text-align: center; margin: 24px 0;">
+                        <span style="font-size: 24px; font-weight: bold; background-color: #f1f5f9; color: #0f172a; padding: 12px 24px; border-radius: 8px; display: inline-block; letter-spacing: 2px;">
+                            ${student.registration_number}
+                        </span>
+                    </div>
+                    <div style="text-align: center; margin: 24px 0;">
+                        <a href="${frontendUrl}/login" style="background-color: #2563eb; color: #ffffff; text-decoration: none; padding: 12px 28px; border-radius: 8px; font-weight: bold; font-size: 15px; display: inline-block;">
+                            Login to Student Portal
+                        </a>
+                    </div>
+                    <p style="font-size: 12px; color: #94a3b8; text-align: center;">This is an automated message from the ISML Student Portal Support Team.</p>
+                </div>
+                </div>
+            `
+        }).catch(mailErr => console.error('Welcome email failed (non-blocking):', mailErr.message));
+    } catch (mailSetupErr) {
+        console.error('Welcome email setup error:', mailSetupErr.message);
+    }
+
     res.status(201).json({ message: 'Registration successful', student: student });
 };
 
