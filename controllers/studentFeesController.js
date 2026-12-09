@@ -88,7 +88,7 @@ const getStudentCourseFees = async (req, res) => {
 
         // Apply new full-payment program discount ONLY for enrollments created on/after 2026-12-06
         const NEW_FEE_CUTOFF = new Date('2026-12-06T00:00:00Z');
-        const isNewFeeStructure = enrollment.created_at ? new Date(enrollment.created_at) >= NEW_FEE_CUTOFF : false;
+        const isNewFeeStructure = feeData.created_at ? new Date(feeData.created_at) >= NEW_FEE_CUTOFF : false;
 
         if (isNewFeeStructure) {
             const upperCourse = (courseName || '').toUpperCase();
@@ -145,6 +145,7 @@ const getStudentCourseFeesByEnrollment = async (req, res) => {
             .from('enrollment')
             .select(`
                 enrollment_id,
+                created_at,
                 batch (
                     batch_id,
                     course_id,
@@ -213,7 +214,7 @@ const getStudentCourseFeesByEnrollment = async (req, res) => {
 
         // Apply new full-payment program discount ONLY for enrollments created on/after 2026-12-06
         const NEW_FEE_CUTOFF = new Date('2026-12-06T00:00:00Z');
-        const isNewFeeStructure = enrollment.created_at ? new Date(enrollment.created_at) >= NEW_FEE_CUTOFF : false;
+        const isNewFeeStructure = feeData.created_at ? new Date(feeData.created_at) >= NEW_FEE_CUTOFF : false;
 
         if (isNewFeeStructure) {
             const upperCourse = (courseName || '').toUpperCase();
